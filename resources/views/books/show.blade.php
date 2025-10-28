@@ -27,38 +27,6 @@
         <h1 class="break-text">{{$book->name}}</h1>
         <div refs="entity-search@contentView" class="book-content">
             <div class="text-muted break-text">{!! $book->descriptionInfo()->getHtml() !!}</div>
-            @if(count($bookChildren) > 0)
-                <div class="entity-list book-contents">
-                    @foreach($bookChildren as $childElement)
-                        @if($childElement->isA('chapter'))
-                            @include('chapters.parts.list-item', ['chapter' => $childElement])
-                        @else
-                            @include('pages.parts.list-item', ['page' => $childElement])
-                        @endif
-                    @endforeach
-                </div>
-            @else
-                <div class="mt-xl">
-                    <hr>
-                    <p class="text-muted italic mb-m mt-xl">{{ trans('entities.books_empty_contents') }}</p>
-
-                    <div class="icon-list block inline">
-                        @if(userCan(\BookStack\Permissions\Permission::PageCreate, $book))
-                            <a href="{{ $book->getUrl('/create-page') }}" class="icon-list-item text-page">
-                                <span class="icon">@icon('page')</span>
-                                <span>{{ trans('entities.books_empty_create_page') }}</span>
-                            </a>
-                        @endif
-                        @if(userCan(\BookStack\Permissions\Permission::ChapterCreate, $book))
-                            <a href="{{ $book->getUrl('/create-chapter') }}" class="icon-list-item text-chapter">
-                                <span class="icon">@icon('chapter')</span>
-                                <span>{{ trans('entities.books_empty_add_chapter') }}</span>
-                            </a>
-                        @endif
-                    </div>
-
-                </div>
-            @endif
         </div>
 
         @include('entities.search-results')
@@ -170,11 +138,71 @@
         </div>
     @endif
 
-    @if(count($activity) > 0)
-        <div id="recent-activity" class="mb-xl">
-            <h5>{{ trans('entities.recent_activity') }}</h5>
-            @include('common.activity-list', ['activity' => $activity])
-        </div>
+    @if(count($bookChildren) > 0)
+        <nav id="page-navigation" class="book-tree mb-xl" aria-label="Page Navigation">
+            <h5>{{ trans('entities.pages_navigation') }}</h5>
+            <ul class="sidebar-page-list mt-xs menu entity-list">
+                @foreach($bookChildren as $childElement)
+                    @if($childElement->isA('chapter'))
+                        <li class="list-item-chapter chapter">
+                            <a href="{{ $childElement->getUrl() }}" 
+                               class="chapter entity-list-item" 
+                               data-entity-type="chapter" 
+                               data-entity-id="{{ $childElement->id }}">
+                                <span role="presentation" class="icon text-chapter">@icon('chapter')</span>
+                                <div class="content">
+                                    <h4 class="entity-list-item-name break-text">{{ $childElement->name }}</h4>
+                                </div>
+                            </a>
+                            @if(count($childElement->visible_pages) > 0)
+                                <div class="entity-list-item no-hover">
+                                    <span role="presentation" class="icon text-chapter"></span>
+                                    <div class="content">
+                                        <div component="chapter-contents" class="chapter-child-menu">
+                                            <button type="button"
+                                                    refs="chapter-contents@toggle"
+                                                    aria-expanded="false"
+                                                    class="text-muted chapter-contents-toggle">
+                                                @icon('caret-right') @icon('page') <span>{{ trans_choice('entities.x_pages', $childElement->visible_pages->count()) }}</span>
+                                            </button>
+                                            <ul refs="chapter-contents@list"
+                                                class="chapter-contents-list sub-menu inset-list"
+                                                role="menu">
+                                                @foreach($childElement->visible_pages as $page)
+                                                    <li class="list-item-page page {{ $page->draft ? 'draft' : '' }}" role="presentation">
+                                                        <a href="{{ $page->getUrl() }}" 
+                                                           class="page entity-list-item" 
+                                                           data-entity-type="page" 
+                                                           data-entity-id="{{ $page->id }}">
+                                                            <span role="presentation" class="icon text-page">@icon('page')</span>
+                                                            <div class="content">
+                                                                <h4 class="entity-list-item-name break-text">{{ $page->name }}</h4>
+                                                            </div>
+                                                        </a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </li>
+                    @else
+                        <li class="list-item-page page">
+                            <a href="{{ $childElement->getUrl() }}" 
+                               class="page entity-list-item {{ $childElement->draft ? 'draft' : '' }}" 
+                               data-entity-type="page" 
+                               data-entity-id="{{ $childElement->id }}">
+                                <span role="presentation" class="icon text-page">@icon('page')</span>
+                                <div class="content">
+                                    <h4 class="entity-list-item-name break-text">{{ $childElement->name }}</h4>
+                                </div>
+                            </a>
+                        </li>
+                    @endif
+                @endforeach
+            </ul>
+        </nav>
     @endif
 @stop
 

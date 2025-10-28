@@ -28,11 +28,26 @@ class SettingController extends Controller
         $this->checkPermission(Permission::SettingsManage);
         $this->setPageTitle(trans('settings.settings'));
 
-        return view('settings.categories.' . $category, [
+        $viewData = [
             'category'  => $category,
             'version'   => AppVersion::get(),
             'guestUser' => User::getGuest(),
-        ]);
+        ];
+
+        // Add shelves data for sidebar settings page
+        if ($category === 'sidebar') {
+            $viewData['shelves'] = \BookStack\Entities\Models\Bookshelf::visible()
+                ->orderBy('name', 'asc')
+                ->get(['id', 'name', 'slug']);
+            
+            // Add pages data for content page selection
+            $viewData['pages'] = \BookStack\Entities\Models\Page::visible()
+                ->where('draft', false)
+                ->orderBy('name', 'asc')
+                ->get(['id', 'name', 'slug']);
+        }
+
+        return view('settings.categories.' . $category, $viewData);
     }
 
     /**

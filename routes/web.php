@@ -221,6 +221,10 @@ Route::middleware('auth')->group(function () {
     // Other Pages
     Route::get('/', [HomeController::class, 'index']);
     Route::get('/home', [HomeController::class, 'index']);
+    
+    // Custom Homepage
+    Route::post('/custom-homepage/sidebar', [\BookStack\App\CustomHomepageController::class, 'saveSidebar']);
+    Route::post('/custom-homepage/content-page', [\BookStack\App\CustomHomepageController::class, 'saveContentPage']);
 
     // Permissions
     Route::get('/permissions/form-row/{entityType}/{roleId}', [PermissionsController::class, 'formRowForRole']);

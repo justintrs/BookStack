@@ -50,7 +50,7 @@ class HomeController extends Controller
             ->take($favourites->count() > 0 ? 5 : 10)
             ->get();
 
-        $homepageOptions = ['default', 'books', 'bookshelves', 'page'];
+        $homepageOptions = ['default', 'books', 'bookshelves', 'page', 'custom-navigation'];
         $homepageOption = setting('app-homepage-type', 'default');
         if (!in_array($homepageOption, $homepageOptions)) {
             $homepageOption = 'default';
@@ -63,6 +63,11 @@ class HomeController extends Controller
             'draftPages'           => $draftPages,
             'favourites'           => $favourites,
         ];
+
+        // Custom navigation homepage option
+        if ($homepageOption === 'custom-navigation') {
+            return $this->customNavigationView($commonData);
+        }
 
         // Add required list ordering & sorting for books & shelves views.
         if ($homepageOption === 'bookshelves' || $homepageOption === 'books') {
@@ -110,5 +115,58 @@ class HomeController extends Controller
         }
 
         return view('home.default', $commonData);
+    }
+
+    /**
+     * Display custom navigation homepage view
+     */
+    protected function customNavigationView(array $commonData)
+    {
+        // Get sidebar configuration from settings
+        $sidebarConfig = setting('custom-homepage-sidebar', '[]');
+        $sidebarItems = json_decode($sidebarConfig, true) ?: [];
+        
+        // Enrich sidebar items with shelf data
+        foreach ($sidebarItems as &$item) {
+            if ($item['type'] === 'link') {
+                if (isset($item['shelf_id']) && $item['shelf_id']) {
+                    $shelf = $this->queries->shelves->findVisibleById($item['shelf_id']);
+                    if ($shelf) {
+                        $item['shelf'] = [
+                            'id' => $shelf->id,
+                            'name' => $shelf->name,
+                            'slug' => $shelf->slug,
+                        ];
+                    }
+                }
+                // If no shelf_id or shelf not found, shelf will be null
+            }
+        }
+        
+        // Get content page
+        $contentPageSetting = setting('custom-homepage-content-page', '0');
+        $contentPage = null;
+        $contentTitle = 'Home';
+        
+        if ($contentPageSetting && $contentPageSetting !== '0') {
+            try {
+                $contentPage = $this->queries->pages
+                    ->findVisibleById((int)$contentPageSetting);
+                    
+                if ($contentPage) {
+                    $pageContent = new PageContent($contentPage);
+                    $contentPage->html = $pageContent->render(false);
+                    $contentTitle = $contentPage->name;
+                }
+            } catch (\Exception $e) {
+                // Page not found or not visible, show empty content
+            }
+        }
+        
+        return view('home.custom-navigation', array_merge($commonData, [
+            'sidebarItems' => $sidebarItems,
+            'contentPage' => $contentPage,
+            'contentTitle' => $contentTitle,
+        ]));
     }
 }
