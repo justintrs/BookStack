@@ -5289,8 +5289,8 @@
             "version": "v2.0.0",
             "source": {
                 "type": "git",
-                "url": "https://codeberg.org/danb/HtmlDiff",
-                "reference": "b7bc848b01ae6e26a3e4ad4f07cd816e6faa8fe8"
+                "url": "https://github.com/justintrs/HtmlDiff",
+                "reference": "5744a6d4254d67e40eeb9b07a90133ce02e40d1a"
             },
             "dist": {
                 "type": "zip",
@@ -10409,8 +10409,8 @@
             "version": "v3.1.0",
             "source": {
                 "type": "git",
-                "url": "https://codeberg.org/danb/asserthtml",
-                "reference": "cf8206171d667d43e1bdde17d67191f30e95c8a0"
+                "url": "https://github.com/justintrs/asserthtml",
+                "reference": "80a83191decdcdab9db61b7b317c074abc7d979f"
             },
             "dist": {
                 "type": "zip",
