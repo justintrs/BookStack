@@ -12,9 +12,9 @@
 
     {{-- Show top level shelves item --}}
     @if (count($crumbs) > 0 && ($crumbs[0] ?? null) instanceof  \BookStack\Entities\Models\Bookshelf)
-        <a href="{{  url('/shelves')  }}" class="text-bookshelf icon-list-item outline-hover">
-            <span>@icon('bookshelf')</span>
-            <span>{{ trans('entities.shelves') }}</span>
+        <a href="{{  url('/')  }}" class="text-bookshelf icon-list-item outline-hover">
+            <span>@icon('home')</span>
+            <span>{{ trans('common.homepage') }}</span>
         </a>
         <?php $breadcrumbCount++; ?>
     @endif

@@ -76,34 +76,27 @@
         </div>
     @endif
 
-    <div id="details" class="mb-xl">
-        <h5>{{ trans('common.details') }}</h5>
-        <div class="blended-links">
-            @include('entities.meta', ['entity' => $shelf, 'watchOptions' => null])
-            @if($shelf->hasPermissions())
-                <div class="active-restriction">
-                    @if(userCan(\BookStack\Permissions\Permission::RestrictionsManage, $shelf))
-                        <a href="{{ $shelf->getUrl('/permissions') }}" class="entity-meta-item">
-                            @icon('lock')
-                            <div>{{ trans('entities.shelves_permissions_active') }}</div>
+    @if(count($sortedVisibleShelfBooks) > 0)
+        <nav id="book-navigation" class="book-tree mb-xl" aria-label="Book Navigation">
+            <h5>{{ trans('entities.books_navigation') }}</h5>
+            <ul class="sidebar-page-list mt-xs menu entity-list">
+                @foreach($sortedVisibleShelfBooks as $book)
+                    <li class="list-item-book book">
+                        <a href="{{ $book->getUrl() }}" 
+                           class="book entity-list-item" 
+                           data-entity-type="book" 
+                           data-entity-id="{{ $book->id }}">
+                            <span role="presentation" class="icon text-book">@icon('book')</span>
+                            <div class="content">
+                                <h4 class="entity-list-item-name break-text">{{ $book->name }}</h4>
+                            </div>
                         </a>
-                    @else
-                        <div class="entity-meta-item">
-                            @icon('lock')
-                            <div>{{ trans('entities.shelves_permissions_active') }}</div>
-                        </div>
-                    @endif
-                </div>
-            @endif
-        </div>
-    </div>
-
-    @if(count($activity) > 0)
-        <div id="recent-activity" class="mb-xl">
-            <h5>{{ trans('entities.recent_activity') }}</h5>
-            @include('common.activity-list', ['activity' => $activity])
-        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
     @endif
+
 @stop
 
 @section('right')

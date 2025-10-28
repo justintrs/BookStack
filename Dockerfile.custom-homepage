@@ -1,0 +1,18 @@
+# Dockerfile Additions for Custom Homepage
+# Add these lines to your BookStack Dockerfile to include setup scripts
+
+# Copy setup scripts and documentation
+COPY setup-custom-homepage.sql /app/www/
+COPY setup-custom-homepage.sh /app/www/
+COPY docker-init-custom-homepage.sh /docker-entrypoint.d/
+COPY CUSTOM_HOMEPAGE_SETUP.md /app/www/docs/
+COPY DEPLOYMENT_GUIDE.md /app/www/docs/
+COPY SETUP_QUICK_REFERENCE.md /app/www/docs/
+
+# Make scripts executable
+RUN chmod +x /app/www/setup-custom-homepage.sh && \
+    chmod +x /docker-entrypoint.d/docker-init-custom-homepage.sh
+
+# Optional: Auto-initialize on first run
+# Uncomment if you want automatic setup when container starts
+# ENV AUTO_INIT_CUSTOM_HOMEPAGE=true
